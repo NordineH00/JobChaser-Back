@@ -1,0 +1,4 @@
+- [x] Expliquer pourquoi on utilise `uuid()` au lieu de `autoincrement()` pour les id dans `schema.prisma`.
+- [x] Remplacer autoincrement par uuid dans toutes les entités
+- [x] remplacer le DB_creation.sql dans le repo GitLab
+- [] 

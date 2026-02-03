@@ -1,0 +1,251 @@
+CREATE TABLE `USER` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`first_name` VARCHAR(255),
+	`last_name` VARCHAR(255),
+	`birthday` DATE,
+	`email` VARCHAR(255) NOT NULL UNIQUE,
+	`password` VARCHAR(255) NOT NULL,
+	`pseudo` VARCHAR(255) NOT NULL UNIQUE,
+	`avatar_url` VARCHAR(255),
+	`address_id` INT,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `DOCUMENT` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`title` VARCHAR(255) NOT NULL,
+	`path` VARCHAR(255) NOT NULL,
+	`size` INT,
+	`note` VARCHAR(255),
+	`user_id` INT NOT NULL,
+	`doctype_id` INT NOT NULL,
+  `is_favorite` BOOLEAN NOT NULL DEFAULT false,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `COMPANY` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`name` VARCHAR(255) NOT NULL UNIQUE,
+	`registration_number` INT UNIQUE,
+	`comment` TEXT(65535),
+	`user_id` INT NOT NULL,
+	`address_id` INT NOT NULL,
+  `is_favorite` BOOLEAN NOT NULL DEFAULT false,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `APPLICATION` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`job_title` VARCHAR(255) NOT NULL,
+	`job_reference` VARCHAR(255) UNIQUE,
+	`app_status` VARCHAR(255) NOT NULL,
+	`phone_number` VARCHAR(20),
+	`contact` VARCHAR(255),
+	`email` VARCHAR(255),
+	`observation` TEXT(65535),
+	`user_id` INT NOT NULL,
+	`company_id` INT NOT NULL,
+  `is_favorite` BOOLEAN NOT NULL DEFAULT false,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `EVENT` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`name` VARCHAR(255) NOT NULL,
+	`event_type` VARCHAR(255),
+	`start_time` DATETIME NOT NULL,
+	`duration` INT,
+	`event_status` VARCHAR(255) NOT NULL,
+	`remark` TEXT(65535),
+	`user_id` INT NOT NULL,
+	`company_id` INT,
+	`address_id` INT NOT NULL,
+  `application_id` INT,
+  `is_remote` BOOLEAN NOT NULL DEFAULT false,
+	`meeting_URL` VARCHAR(255),
+	`meeting_software` VARCHAR(255),
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `ADDRESS` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`street_name` VARCHAR(255) NOT NULL,
+	`street_number` VARCHAR(255),
+	`zip_code` INT NOT NULL,
+	`city` VARCHAR(255) NOT NULL,
+	`country` VARCHAR(255),
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `ROLE` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`name` VARCHAR(255) NOT NULL UNIQUE,
+	`description` VARCHAR(255),
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `PERMISSION` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`name` VARCHAR(255) NOT NULL,
+	`description` TEXT(65535),
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `DOCUMENT_TYPE` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`type` VARCHAR(255) NOT NULL,
+  `description` TEXT(65535),
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `MIME_TYPE` (
+	`id` INT NOT NULL AUTO_INCREMENT UNIQUE,
+	`max_size` INT NOT NULL,
+	`MIME_value` VARCHAR(255) NOT NULL,
+	`file_extension` VARCHAR(255) NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`id`)
+);
+
+CREATE TABLE `USER_ROLE` (
+	`user_id` INT NOT NULL,
+	`role_id` INT NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`user_id`, `role_id`)
+);
+
+CREATE TABLE `APPLICATION_DOCUMENT` (
+	`document_id` INT NOT NULL,
+	`application_id` INT NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`document_id`, `application_id`)
+);
+
+CREATE TABLE `ROLE_PERMISSION` (
+	`role_id` INT NOT NULL,
+	`permission_id` INT NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`role_id`, `permission_id`)
+);
+
+CREATE TABLE `DOCTYPE_MIME` (
+	`doctype_id` INT NOT NULL,
+	`MIME_id` INT NOT NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+	PRIMARY KEY(`doctype_id`, `MIME_id`)
+);
+
+ALTER TABLE `DOCUMENT`
+ADD FOREIGN KEY (`user_id`) REFERENCES `USER`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `USER_ROLE`
+ADD FOREIGN KEY(`user_id`) REFERENCES `USER`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `ROLE_PERMISSION`
+ADD FOREIGN KEY(`role_id`) REFERENCES `ROLE`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `USER_ROLE`
+ADD FOREIGN KEY(`role_id`) REFERENCES `ROLE`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `APPLICATION`
+ADD FOREIGN KEY(`user_id`) REFERENCES `USER`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `COMPANY`
+ADD FOREIGN KEY(`user_id`) REFERENCES `USER`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `EVENT`
+ADD FOREIGN KEY(`user_id`) REFERENCES `USER`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `EVENT`
+ADD FOREIGN KEY(`company_id`) REFERENCES `COMPANY`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `DOCUMENT`
+ADD FOREIGN KEY(`doctype_id`) REFERENCES `DOCUMENT_TYPE`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `DOCTYPE_MIME`
+ADD FOREIGN KEY(`MIME_id`) REFERENCES `MIME_TYPE`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `DOCTYPE_MIME`
+ADD FOREIGN KEY(`doctype_id`) REFERENCES `DOCUMENT_TYPE`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `APPLICATION`
+ADD FOREIGN KEY(`company_id`) REFERENCES `COMPANY`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `EVENT`
+ADD FOREIGN KEY(`address_id`) REFERENCES `ADDRESS`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `COMPANY`
+ADD FOREIGN KEY(`address_id`) REFERENCES `ADDRESS`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `ROLE_PERMISSION`
+ADD FOREIGN KEY(`permission_id`) REFERENCES `PERMISSION`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `USER`
+ADD FOREIGN KEY(`address_id`) REFERENCES `ADDRESS`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `APPLICATION_DOCUMENT`
+ADD FOREIGN KEY(`application_id`) REFERENCES `APPLICATION`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `APPLICATION_DOCUMENT`
+ADD FOREIGN KEY(`document_id`) REFERENCES `DOCUMENT`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE `EVENT`
+ADD FOREIGN KEY(`application_id`) REFERENCES `APPLICATION`(`id`)
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+-- =================================================================
+-- Indexes for Performance Optimization
+-- =================================================================
+
+-- Note: UNIQUE constraints (e.g., on USER.email or COMPANY.name) automatically create an index.
+
+-- Indexes on Foreign Keys for faster JOINs
+-- -----------------------------------------------------------------
+CREATE INDEX `idx_user_address_id` ON `USER`(`address_id`);
+CREATE INDEX `idx_document_user_id` ON `DOCUMENT`(`user_id`);
+CREATE INDEX `idx_document_doctype_id` ON `DOCUMENT`(`doctype_id`);
+CREATE INDEX `idx_company_user_id` ON `COMPANY`(`user_id`);
+CREATE INDEX `idx_company_address_id` ON `COMPANY`(`address_id`);
+CREATE INDEX `idx_application_user_id` ON `APPLICATION`(`user_id`);
+CREATE INDEX `idx_application_company_id` ON `APPLICATION`(`company_id`);
+CREATE INDEX `idx_event_user_id` ON `EVENT`(`user_id`);
+CREATE INDEX `idx_event_company_id` ON `EVENT`(`company_id`);
+CREATE INDEX `idx_event_address_id` ON `EVENT`(`address_id`);
+CREATE INDEX `idx_event_application_id` ON `EVENT`(`application_id`);
+
+-- Composite Indexes for common query patterns
+-- -----------------------------------------------------------------
+
+-- To efficiently find a user's favorite items
+CREATE INDEX `idx_document_user_favorite` ON `DOCUMENT`(`user_id`, `is_favorite`);
+CREATE INDEX `idx_company_user_favorite` ON `COMPANY`(`user_id`, `is_favorite`);
+CREATE INDEX `idx_application_user_favorite` ON `APPLICATION`(`user_id`, `is_favorite`);
+
+-- To efficiently filter a user's applications by status
+CREATE INDEX `idx_application_user_status` ON `APPLICATION`(`user_id`, `app_status`);
+
+-- To efficiently query a user's events by date range
+CREATE INDEX `idx_event_user_starttime` ON `EVENT`(`user_id`, `start_time`);

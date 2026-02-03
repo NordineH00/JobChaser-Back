@@ -1,0 +1,205 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  firstName   String?  @map("first_name") @db.VarChar(50)
+  lastName    String?  @map("last_name") @db.VarChar(50)
+  birthday    DateTime? @db.Date
+  email       String   @unique @db.VarChar(255)
+  password    String   @db.VarChar(255)
+  pseudo      String   @unique @db.VarChar(100)
+  avatarUrl   String?  @map("avatar_url") @db.VarChar(255)
+  addressId   String?  @map("address_id") @db.VarChar(36)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  address      Address?      @relation(fields: [addressId], references: [id], onUpdate: NoAction, onDelete: NoAction)
+  companies    Company[]
+  applications Application[]
+  events       Event[]
+  roles        Role[]        @relation("UserRole")
+  token Token[]
+
+  @@map("USER")
+  
+}
+
+model Token {
+  token     String    @id @db.VarChar(128)
+  type      TokenType
+  userId    String    @map("user_id")
+  user      User      @relation(fields: [userId], references: [id])
+  createdAt DateTime  @default(now()) @map("created_at")
+  expiresAt DateTime? @map("expires_at")
+
+  @@unique([type, userId])
+  @@map("TOKEN")
+
+}
+
+
+model Company {
+  id                 String   @id @default(uuid()) @db.VarChar(36)
+  name               String   @unique @db.VarChar(100)
+  registrationNumber Int?     @unique @map("registration_number")
+  comment            String?  @db.Text
+  userId             String   @map("user_id") @db.VarChar(36)
+  addressId          String?   @map("address_id") @db.VarChar(36)
+  isFavorite         Boolean  @default(false) @map("is_favorite")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  user         User          @relation(fields: [userId], references: [id], onUpdate: NoAction, onDelete: Cascade)
+  address      Address?       @relation(fields: [addressId], references: [id], onUpdate: NoAction, onDelete: NoAction)
+  applications Application[]
+  events       Event[]
+
+  @@index([userId], name: "idx_company_user_id")
+  @@index([addressId], name: "idx_company_address_id")
+  @@index([userId, isFavorite], name: "idx_company_user_favorite")
+  @@map("COMPANY")
+}
+
+model Application {
+  id           String            @id @default(uuid()) @db.VarChar(36)
+  jobTitle     String            @map("job_title") @db.VarChar(255)
+  jobReference String?           @unique @map("job_reference") @db.VarChar(255)
+  appStatus    ApplicationStatus @map("app_status")
+  phoneNumber  String?           @map("phone_number") @db.VarChar(20) 
+  contact      String?           @db.VarChar(100)
+  email        String?           @db.VarChar(255)
+  observation  String?           @db.Text
+  userId       String            @map("user_id") @db.VarChar(36)
+  companyId    String?            @map("company_id") @db.VarChar(36)
+  isFavorite   Boolean           @default(false) @map("is_favorite")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  user      User       @relation(fields: [userId], references: [id], onUpdate: NoAction, onDelete: Cascade)
+  company   Company?    @relation(fields: [companyId], references: [id], onUpdate: NoAction, onDelete: Cascade)
+  events    Event[]
+
+  @@index([userId], name: "idx_application_user_id")
+  @@index([companyId], name: "idx_application_company_id")
+  @@index([userId, isFavorite], name: "idx_application_user_favorite")
+  @@index([userId, appStatus], name: "idx_application_user_status")
+  @@map("APPLICATION")
+}
+
+model Event {
+  id              String       @id @default(uuid()) @db.VarChar(36)
+  name            String       @db.VarChar(255)
+  eventType       EventType?   @map("event_type")
+  startTime       DateTime     @map("start_time") @db.DateTime(0) // stores year, month, day, hour, minutes and seconds.
+  duration        Int?
+  eventStatus     EventStatus  @map("event_status") @default(UPCOMING)
+  remark          String?      @db.Text
+  userId          String       @map("user_id") @db.VarChar(36)
+  companyId       String?      @map("company_id") @db.VarChar(36)
+  addressId       String       @map("address_id") @db.VarChar(36)
+  applicationId   String?      @map("application_id") @db.VarChar(36)
+  isRemote        Boolean      @default(false) @map("is_remote")
+  meetingURL      String?      @map("meeting_URL") @db.VarChar(255)
+  meetingSoftware String?      @map("meeting_software") @db.VarChar(255)
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+
+  user        User         @relation(fields: [userId], references: [id], onUpdate: NoAction, onDelete: Cascade)
+  company     Company?     @relation(fields: [companyId], references: [id], onUpdate: NoAction, onDelete: Cascade)
+  address     Address      @relation(fields: [addressId], references: [id], onUpdate: NoAction, onDelete: NoAction)
+  application Application? @relation(fields: [applicationId], references: [id], onUpdate: NoAction, onDelete: Cascade)
+
+  @@index([userId], name: "idx_event_user_id")
+  @@index([companyId], name: "idx_event_company_id")
+  @@index([addressId], name: "idx_event_address_id")
+  @@index([applicationId], name: "idx_event_application_id")
+  @@index([userId, startTime], name: "idx_event_user_starttime")
+  @@map("EVENT")
+}
+
+model Address {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  streetName   String   @map("street_name") @db.VarChar(255)
+  streetNumber String?  @map("street_number") @db.VarChar(50)
+  zipCode      String   @map("zip_code") @db.VarChar(50) // INT in SQL is not ideal for zip codes, using String.
+  city         String   @db.VarChar(255)
+  country      String?  @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  users     User[]
+  companies Company[]
+  events    Event[]
+
+  @@map("ADDRESS")
+}
+
+model Role {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  name        String   @unique @db.VarChar(50)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  users       User[]       @relation("UserRole")
+  permissions Permission[] @relation("RolePermission")
+
+  @@map("ROLE")
+}
+
+model Permission {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  name        String   @db.VarChar(100)
+  description String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  roles Role[] @relation("RolePermission")
+
+  @@map("PERMISSION")
+}
+
+
+/// It's a good practice to use enums for fields that have a limited set of possible values.
+/// You can adjust the values below to fit your needs.
+enum ApplicationStatus {
+  PENDING
+  CLOSED
+  ACCEPTED
+  REJECTED
+  // ARCHIVED
+}
+
+enum EventType {
+  INTERVIEW
+  JOB_FAIR
+  JOB_DATING
+  CONFERENCE
+  OTHER
+}
+
+enum EventStatus {
+  UPCOMING
+  FINISHED
+  DONE
+  CANCELED
+}
+
+enum TokenType {
+  REFRESH_TOKEN
+  ACTIVATE_ACCOUNT
+  RESET_PASSWORD
+}
